@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ToolPlaceholder } from "@/components/tool-placeholder";
+import { PdfToExcelTool } from "@/components/tools/pdf-to-excel-tool";
 import { getTool } from "@/lib/tools";
 
 const tool = getTool("pdf-to-excel");
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function PdfToExcelPage() {
-  return <ToolPlaceholder tool={tool} />;
+  return <PdfToExcelTool />;
 }

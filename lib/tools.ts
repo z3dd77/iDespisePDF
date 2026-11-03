@@ -84,13 +84,13 @@ export const TOOLS: readonly ToolDefinition[] = [
     name: "Compare PDFs",
     summary: "Show visual and textual differences between two PDFs.",
     description:
-      "Compare page counts, extracted text diffs and visual side‑by‑side previews to highlight added, removed or changed pages.",
+      "Compare page counts and selectable text on matching page numbers, with side-by-side page previews for visual review.",
     icon: Scissors,
     status: "available",
     capabilities: [
-      "Detect page insertions, deletions, reorderings",
-      "Text diff per page",
-      "Visual side‑by‑side thumbnail comparison",
+      "Compare selectable text on corresponding page numbers",
+      "Highlight added or removed text and pages present only at the end of one PDF",
+      "Review side-by-side page previews (visual differences are not detected automatically)",
     ],
   },
   {
@@ -248,20 +248,28 @@ export const TOOLS: readonly ToolDefinition[] = [
     summary: "Convert a PDF into a Microsoft Word document.",
     description: "Extract the text and layout from a PDF and produce a .docx file.",
     icon: FileOutput,
-    status: "planned",
+    status: "available",
     capabilities: [
       "Convert PDF pages to editable Word format",
+      "Preserve page dimensions and orientation",
+      "Extract embedded images and reconstruct tables",
+      "Support OCR for scanned pages (offline)",
     ],
   },
   {
     slug: "pdf-to-excel",
     name: "PDF to Excel",
-    summary: "Convert a PDF table into an Excel spreadsheet.",
-    description: "Parse tabular data from a PDF and generate a .xlsx file.",
+    summary: "Extract PDF text into a single Excel column.",
+    description:
+      "Extract selectable text from each PDF page into a separate Excel worksheet, keeping each text line in column A.",
     icon: FileOutput,
-    status: "planned",
+    status: "available",
+    caveat:
+      "Column detection is heuristic and works best when the PDF has selectable text and consistent column spacing. Scanned pages need OCR and are not extracted.",
     capabilities: [
-      "Extract tables from PDF and export as Excel",
+      "Create one worksheet for each page with selectable text",
+      "Keep each text line in column A in reading order",
+      "Export the extracted data as an .xlsx workbook locally",
     ],
   },
   {
@@ -287,6 +295,12 @@ export const TOOLS: readonly ToolDefinition[] = [
     ],
   },
 ];
+
+const HIDDEN_TOOL_SLUGS: readonly ToolSlug[] = ["word-to-pdf", "excel-to-pdf"];
+export const LISTED_TOOLS = TOOLS.filter(
+  (tool) => !HIDDEN_TOOL_SLUGS.includes(tool.slug),
+);
+
 export function getTool(slug: ToolSlug): ToolDefinition {
   const tool = TOOLS.find((candidate) => candidate.slug === slug);
 
@@ -296,7 +310,7 @@ export function getTool(slug: ToolSlug): ToolDefinition {
 
   return tool;
 }
-export const TOOL_COUNT = TOOLS.length;
-export const AVAILABLE_TOOL_COUNT = TOOLS.filter(
+export const TOOL_COUNT = LISTED_TOOLS.length;
+export const AVAILABLE_TOOL_COUNT = LISTED_TOOLS.filter(
   (tool) => tool.status === "available",
 ).length;

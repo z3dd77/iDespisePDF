@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { ArrowRight, ShieldCheck, UploadCloud } from "lucide-react";
 
-import { linkPrefetch } from "@/lib/runtime";
+import { AppLink } from "@/components/app-link";
 
 /**
  * Landing-page intake illustration. The real intake lives on each tool page,
@@ -29,21 +28,19 @@ export function DropZonePreview() {
           </p>
 
           <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-            <Link
+            <AppLink
               href="#tools"
-              prefetch={linkPrefetch}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-surface px-5 py-2.5 text-sm font-semibold text-accent-strong shadow-raised-sm transition hover:shadow-raised"
             >
               Choose a tool
               <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-            <Link
+            </AppLink>
+            <AppLink
               href="#privacy"
-              prefetch={linkPrefetch}
               className="inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-ink-muted underline decoration-line decoration-2 underline-offset-4 transition hover:text-ink"
             >
               How files stay local
-            </Link>
+            </AppLink>
           </div>
         </div>
       </div>

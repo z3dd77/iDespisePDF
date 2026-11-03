@@ -1,8 +1,7 @@
-import Link from "next/link";
 import Image from "next/image";
 
+import { AppLink } from "@/components/app-link";
 import { UpdateCenter } from "@/components/updates/update-center";
-import { linkPrefetch } from "@/lib/runtime";
 
 export function SiteFooter() {
   return (
@@ -26,27 +25,24 @@ export function SiteFooter() {
 
           <div className="flex flex-col gap-3 sm:items-end">
             <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-              <Link
+              <AppLink
                 href="/#tools"
-                prefetch={linkPrefetch}
                 className="rounded text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
               >
                 Tools
-              </Link>
-              <Link
+              </AppLink>
+              <AppLink
                 href="/#status"
-                prefetch={linkPrefetch}
                 className="rounded text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
               >
                 Build status
-              </Link>
-              <Link
+              </AppLink>
+              <AppLink
                 href="/#privacy"
-                prefetch={linkPrefetch}
                 className="rounded text-sm text-ink-muted underline-offset-4 hover:text-ink hover:underline"
               >
                 Privacy
-              </Link>
+              </AppLink>
             </nav>
             <UpdateCenter />
           </div>

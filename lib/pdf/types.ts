@@ -35,7 +35,12 @@ export type RotationAngle = 0 | 90 | 180 | 270;
 
 export type RasterFormat = "png" | "jpeg";
 
-export type OutputMimeType = "application/pdf" | "image/png" | "image/jpeg";
+export type OutputMimeType =
+  | "application/pdf"
+  | "image/png"
+  | "image/jpeg"
+  | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 export type PageSize = {
   width: number;

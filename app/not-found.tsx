@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { ArrowLeft, FileQuestion } from "lucide-react";
 
-import { linkPrefetch } from "@/lib/runtime";
+import { AppLink } from "@/components/app-link";
 
 export default function NotFound() {
   return (
@@ -21,14 +20,13 @@ export default function NotFound() {
         shows every planned tool and its real status.
       </p>
 
-      <Link
+      <AppLink
         href="/#tools"
-        prefetch={linkPrefetch}
         className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/70 bg-surface px-5 py-2.5 text-sm font-semibold text-accent-strong shadow-raised-sm transition hover:shadow-raised"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         Back to the roadmap
-      </Link>
+      </AppLink>
     </div>
   );
 }

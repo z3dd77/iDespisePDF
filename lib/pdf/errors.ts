@@ -47,7 +47,7 @@ export const PDF_ERROR_MESSAGES: Record<PdfErrorCode, string> = {
   "unsupported-image": "Use a PNG or JPEG image for this tool.",
   "protection-failed": "This PDF couldn't be encrypted. Nothing was changed.",
   "render-failed": "A page couldn't be rendered for preview or export.",
-  "no-result": "No output was produced.",
+  "no-result": "No extractable text or data was found in this document.",
   unknown: "Something went wrong while processing this file.",
 };
 

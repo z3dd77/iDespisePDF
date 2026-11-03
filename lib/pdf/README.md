@@ -45,6 +45,8 @@ This directory is the only place PDF work happens.
 | `raster.ts` | PDF.js loading, worker config, page rendering, thumbnails |
 | `compress.ts` | Rasterize, rebuild, measure, and decide |
 | `pdf-to-images.ts` | Pages to PNG/JPEG |
+| `pdf-to-excel.ts` | Extract positioned text, typography, and inferred table columns into XLSX |
+| `compare.ts` | Compare selectable text by page number across two PDFs |
 | `protect.ts` | AES-256 encryption via `@cantoo/pdf-lib` |
 | `download.ts` | Blob download lifecycle and sequential downloads |
 

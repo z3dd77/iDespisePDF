@@ -1,6 +1,6 @@
 {
   "name": "idespise-pdf",
-  "version": "1.1.12",
+  "version": "1.1.13",
   "private": true,
   "description": "Local-first PDF utilities. Files are processed in your browser and never uploaded.",
   "author": "z3dd77",
@@ -27,11 +27,14 @@
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
+    "docx": "^9.15.1",
+    "fflate": "^0.8.3",
     "lucide-react": "^1.61.0",
     "next": "16.4.2",
     "pdfjs-dist": "^6.4.299",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

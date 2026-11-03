@@ -12,21 +12,23 @@ import { useState } from "react";
 import { DropZonePreview } from "@/components/drop-zone-preview";
 
 import { ToolCard } from "@/components/tool-card";
-import { AVAILABLE_TOOL_COUNT, TOOL_COUNT, TOOLS } from "@/lib/tools";
+import { AVAILABLE_TOOL_COUNT, LISTED_TOOLS, TOOL_COUNT } from "@/lib/tools";
 
 const IMPLEMENTED = [
-  `All ${AVAILABLE_TOOL_COUNT} tools available: merge, split, compress, rotate, reorder, extract pages, images to PDF, PDF to images, protect, delete pages, add page numbers, compare, and unlock`,
-  "Shared intake, validation, progress, result, and download components",
-  "Unit tests for page arithmetic, PDF transforms, encryption, and compression decisions",
-  "Browser tests for PDF.js rendering and independent encryption verification",
-  "Lint, type-check, test, and production build pipeline",
+  `${AVAILABLE_TOOL_COUNT} of ${TOOL_COUNT} listed tools are available for local processing.`,
+  "PDF page operations: merge, split, extract or delete pages, reorder, rotate, and add page numbers.",
+  "Compare PDFs by page number, with selectable-text differences and side-by-side visual previews.",
+  "File conversion: PNG/JPEG to PDF, PDF pages to PNG/JPEG, and selectable PDF text to Word or Excel.",
+  "Word/Excel conversions extract selectable text and preserve available formatting, but complex layouts are approximate.",
+  "PDF protection uses AES-256; unlocking requires the known password. PDF permission flags remain advisory in some readers.",
+  "Compression re-renders pages and only offers the result when it is smaller; text, links, annotations, and other page features are rasterized.",
+  "Shared file validation, page previews, progress, error handling, results, and downloads are in place.",
+  "Unit and browser tests cover PDF operations, rendering, encryption, and conversions; lint, type-check, and production-build scripts are available.",
 ];
 
 const DEFERRED = [
-  "PDF to Word conversion",
-  "PDF to Excel conversion",
-  "Word to PDF conversion",
-  "Excel to PDF conversion",
+  "An OCR library function exists, but OCR is not exposed as a tool or integrated into Word/Excel conversion; those conversions need selectable text.",
+  "Word-to-PDF and Excel-to-PDF are placeholders and are omitted from the tool catalog.",
 ];
 
 const PRIVACY_POINTS = [
@@ -53,18 +55,16 @@ const STATS = [
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState("All");
   const [search, setSearch] = useState("");
-  const TABS = ["All", "PDF", "Image", "Conversion"] as const;
+  const TABS = ["All", "PDF", "Conversion"] as const;
 
-  const filteredTools = TOOLS.filter((tool) => {
+  const filteredTools = LISTED_TOOLS.filter((tool) => {
     const matchesTab =
       activeTab === "All"
         ? true
         : activeTab === "PDF"
-        ? !["images-to-pdf", "pdf-to-images", "pdf-to-word", "pdf-to-excel", "word-to-pdf", "excel-to-pdf", "convert"].includes(tool.slug)
-        : activeTab === "Image"
-        ? ["images-to-pdf", "pdf-to-images"].includes(tool.slug)
+        ? !["images-to-pdf", "pdf-to-images", "pdf-to-word", "pdf-to-excel", "convert"].includes(tool.slug)
         : activeTab === "Conversion"
-        ? ["pdf-to-word", "pdf-to-excel", "word-to-pdf", "excel-to-pdf"].includes(tool.slug)
+        ? ["images-to-pdf", "pdf-to-images", "pdf-to-word", "pdf-to-excel"].includes(tool.slug)
         : false;
 
     const lowerSearch = search.toLowerCase();
@@ -143,7 +143,7 @@ export default function HomePage() {
               The tools
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
-              {AVAILABLE_TOOL_COUNT} of {TOOL_COUNT} available tools.
+              {AVAILABLE_TOOL_COUNT} of {TOOL_COUNT} listed tools are available.
               Everything runs in this tab: choose a file, process it, download
               the result. Compression and protection describe their tradeoffs
               before you run them.
@@ -199,9 +199,7 @@ export default function HomePage() {
           Build status
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
-          What exists in the codebase right now, and what is deliberately
-          waiting. The second column is not a to-do list with dates attached; it
-          is what you should assume does not work.
+          Current features, known limitations, and what remains planned.
         </p>
 
         <div className="mt-8 grid gap-5 lg:grid-cols-2">
@@ -232,7 +230,7 @@ export default function HomePage() {
                 aria-hidden="true"
                 className="size-4 text-planned-ink"
               />
-              Deliberately deferred
+              Planned / not available
             </h3>
             <ul role="list" className="mt-5 space-y-3">
               {DEFERRED.map((item) => (

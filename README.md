@@ -4,10 +4,10 @@ Local-first PDF utilities. Files are opened, processed, and downloaded on your
 own device. There is no upload endpoint, no account, and no server-side document
 storage. The same web build also ships as a Windows desktop app (Electron).
 
-**Status: all tools are implemented.** The desktop app wraps the same
-static export. Each tool has its own page, its own stated limits, and real
-processing behind it. Compression and protection are the two tools with quality
-or security caveats, and both state those caveats in the UI before they run.
+**Status: 14 of 15 listed tools are available.** The desktop app wraps the
+same static export. Each available tool has its own page, stated limits, and
+local processing. Compare PDFs reviews selectable-text changes by page number
+and provides visual previews; it does not automatically detect visual changes.
 
 ## Stack
 
@@ -100,6 +100,7 @@ Tool UI kit (`components/tools/`): `tool-shell`, `file-drop-zone`, `file-list`,
 | Extract pages | Selected pages into a new PDF | Output follows document order |
 | Images to PDF | PNG/JPEG to a PDF with page size, fit, orientation, margin | PNG and JPEG only |
 | PDF to images | PNG/JPEG page renders | Capped at 120 pages and a per-page pixel budget |
+| Compare PDFs | Compare selectable text by page number and show side-by-side previews | Visual changes are not detected automatically; scanned pages need manual review |
 | Protect | AES-256 encryption with optional permission flags | Permission flags are advisory, not enforcement |
 
 ## Compression behavior
@@ -156,7 +157,7 @@ the batch continues.
   requires `npm start`, a Chromium install, and also confirms that the browser
   build exposes no desktop update control.
 - `scripts/electron-smoke.mjs` does the same for the desktop shell: app:// load,
-  client routing, a PDF.js cover, merge, a file actually written to disk, the
+  static route navigation, a PDF.js cover, merge, a file actually written to disk, the
   preload update bridge, and the footer update control. Downloads are redirected
   to a temp directory so the real Downloads folder is untouched.
 - The check/download/install path itself needs two packaged versions and a feed.
@@ -182,8 +183,9 @@ the batch continues.
 - Downloads go to the user's Downloads folder, with `(1)`, `(2)` suffixes
   instead of overwriting an existing file.
 - Releases are published by `.github/workflows/release.yml` when a `v*` tag is
-  pushed. Each release includes the installer, `latest.yml`, the blockmap, and
-  `SHA256SUMS.txt`.
+  pushed. The Windows workflow verifies the tag, installer, blockmap, and
+  `latest.yml` version before publishing those updater assets and a SHA-256
+  checksum manifest.
 - The installer is not code-signed, so Windows SmartScreen shows an unknown
   publisher warning. SmartScreen can also interrupt the silent install step of
   an automatic update until the app is code-signed.

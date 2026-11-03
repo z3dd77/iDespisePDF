@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { AppLink } from "@/components/app-link";
 import { StatusPill } from "@/components/status-pill";
-import { linkPrefetch } from "@/lib/runtime";
 import type { ToolDefinition } from "@/lib/tools";
 
 export function ToolCard({ tool }: { tool: ToolDefinition }) {
@@ -11,9 +10,8 @@ export function ToolCard({ tool }: { tool: ToolDefinition }) {
 
   return (
     <li className="h-full">
-      <Link
+      <AppLink
         href={`/tools/${tool.slug}`}
-        prefetch={linkPrefetch}
         className="group flex h-full flex-col gap-5 rounded-card border border-white/70 bg-surface p-6 shadow-raised transition duration-300 ease-out hover:-translate-y-1 hover:shadow-raised-lg focus-visible:-translate-y-1 focus-visible:shadow-raised-lg"
       >
         <div className="flex items-start justify-between gap-3">
@@ -42,7 +40,7 @@ export function ToolCard({ tool }: { tool: ToolDefinition }) {
             className="size-4 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           />
         </span>
-      </Link>
+      </AppLink>
     </li>
   );
 }

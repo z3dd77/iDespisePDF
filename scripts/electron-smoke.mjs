@@ -95,7 +95,8 @@ try {
 
   await page.getByRole("link", { name: "Merge PDFs" }).first().click();
   await page.waitForURL(/\/tools\/merge\/?$/);
-  check(page.url().includes("/tools/merge"), "client-side routing reaches the merge tool");
+  await page.getByRole("heading", { name: "Merge PDFs" }).waitFor();
+  check(page.url().includes("/tools/merge"), "static navigation reaches the merge tool");
 
   const packageJson = JSON.parse(
     await readFile(join(process.cwd(), "package.json"), "utf8"),

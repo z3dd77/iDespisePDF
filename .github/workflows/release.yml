@@ -1,6 +1,7 @@
 name: Create Release
 
-permissions: write-all
+permissions:
+  contents: write
 
 on:
   push:
@@ -11,16 +12,64 @@ jobs:
   create_release:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type-check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm run test:unit
       - name: Build Windows installer
         run: npm run dist:win
+      - name: Verify release assets
+        shell: pwsh
+        run: |
+          $package = Get-Content package.json -Raw | ConvertFrom-Json
+          $tagVersion = "${{ github.ref_name }}".Substring(1)
+          if ($package.version -ne $tagVersion) {
+            throw "Package version $($package.version) does not match tag ${{ github.ref_name }}"
+          }
+
+          $installer = "release/iDespisePDF-Setup-$($package.version).exe"
+          $blockmap = "$installer.blockmap"
+          $metadata = "release/latest.yml"
+          foreach ($file in @($installer, $blockmap, $metadata)) {
+            if (-not (Test-Path $file -PathType Leaf)) {
+              throw "Required updater asset is missing: $file"
+            }
+          }
+
+          $latest = Get-Content $metadata -Raw
+          if ($latest -notmatch "(?m)^version:\s*$([regex]::Escape($package.version))\s*$") {
+            throw "latest.yml version does not match package version $($package.version)"
+          }
+          if ($latest -notmatch [regex]::Escape([System.IO.Path]::GetFileName($installer))) {
+            throw "latest.yml does not point to the expected installer"
+          }
+
+          $assets = @($installer, $blockmap, $metadata)
+          $checksums = foreach ($asset in $assets) {
+            $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $([System.IO.Path]::GetFileName($asset))"
+          }
+          $checksums | Set-Content -Path "release/SHA256SUMS.txt" -Encoding ascii
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
-          body: |
-            Lint clean‑up and owner‑only encryption support.
-          files: release/*
+          generate_release_notes: true
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            release/iDespisePDF-Setup-*.exe
+            release/iDespisePDF-Setup-*.exe.blockmap
+            release/latest.yml
+            release/SHA256SUMS.txt

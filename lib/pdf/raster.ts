@@ -25,7 +25,10 @@ let pdfJsPromise: Promise<PdfJsModule> | null = null;
 export function loadPdfJs(): Promise<PdfJsModule> {
   if (!pdfJsPromise) {
     pdfJsPromise = import("pdfjs-dist").then((pdfjs) => {
-      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      pdfjs.GlobalWorkerOptions.workerSrc =
+        typeof window === "undefined"
+          ? new URL("../../node_modules/pdfjs-dist/build/pdf.worker.mjs", import.meta.url).href
+          : "/pdf.worker.min.mjs";
       return pdfjs;
     });
   }

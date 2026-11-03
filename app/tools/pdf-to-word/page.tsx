@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ToolPlaceholder } from "@/components/tool-placeholder";
+import { PdfToWordTool } from "@/components/tools/pdf-to-word-tool";
 import { getTool } from "@/lib/tools";
 
 const tool = getTool("pdf-to-word");
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function PdfToWordPage() {
-  return <ToolPlaceholder tool={tool} />;
+  return <PdfToWordTool />;
 }

@@ -43,6 +43,15 @@ function resolveAsset(pathname) {
   const base = normalize(ROOT);
 
   const candidates = [join(base, relative)];
+  const routePayload = relative.match(
+    /^(.*)[\\/]+__next\.tools\.([^\\/]+)\.__PAGE__\.txt$/,
+  );
+  if (routePayload) {
+    candidates.push(
+      join(base, routePayload[1], "__next.tools", routePayload[2], "__PAGE__.txt"),
+    );
+  }
+
   if (!extname(relative)) {
     candidates.push(join(base, `${relative}.html`));
     candidates.push(join(base, relative, "index.html"));

@@ -27,6 +27,8 @@ export * from "./rotate";
 export * from "./images";
 export * from "./compress";
 export * from "./pdf-to-images";
+export * from "./pdf-to-excel";
+export * from "./compare";
 export * from "./protect";
 export * from "./add-page-numbers";
 export * from "./watermark";
@@ -39,4 +41,3 @@ export * from "./sign";
 export * from "./ocr";
 
 export * from "./unlock";
-

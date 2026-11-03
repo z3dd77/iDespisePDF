@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { AppLink } from "@/components/app-link";
 import { StatusPill } from "@/components/status-pill";
-import { linkPrefetch } from "@/lib/runtime";
 import type { ToolDefinition } from "@/lib/tools";
 
 export function ToolShell({
@@ -17,14 +16,13 @@ export function ToolShell({
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link
+      <AppLink
         href="/#tools"
-        prefetch={linkPrefetch}
         className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink-muted transition hover:text-ink"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         All tools
-      </Link>
+      </AppLink>
 
       <header className="mt-5 flex flex-col gap-5 rounded-card border border-white/70 bg-surface p-6 shadow-raised sm:flex-row sm:items-start sm:p-7">
         <span

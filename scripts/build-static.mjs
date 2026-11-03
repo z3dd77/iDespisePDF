@@ -34,6 +34,7 @@ const required = [
   join(cwd, "out", "index.html"),
   join(cwd, "out", "pdf.worker.min.mjs"),
   join(cwd, "out", "tools", "merge", "index.html"),
+  join(cwd, "out", "tools", "compare", "index.html"),
 ];
 
 const missing = required.filter((file) => !existsSync(file));
