@@ -8,11 +8,12 @@ import {
 import type { JobProgress, RasterFormat } from "./types";
 
 /**
- * Browser-only rasterization via PDF.js.
+ * Rasterization via PDF.js.
  *
- * PDF.js is imported lazily and its worker is served from /pdf.worker.min.mjs,
- * which scripts/sync-pdf-assets.mjs copies out of node_modules. Nothing here
- * touches the network with document bytes.
+ * The browser worker is served from /pdf.worker.min.mjs, which
+ * scripts/sync-pdf-assets.mjs copies out of node_modules. Node uses PDF.js's
+ * legacy build and matching worker. Nothing here sends document bytes over the
+ * network.
  */
 
 type PdfJsModule = typeof import("pdfjs-dist");
@@ -24,11 +25,16 @@ let pdfJsPromise: Promise<PdfJsModule> | null = null;
 
 export function loadPdfJs(): Promise<PdfJsModule> {
   if (!pdfJsPromise) {
-    pdfJsPromise = import("pdfjs-dist").then((pdfjs) => {
-      pdfjs.GlobalWorkerOptions.workerSrc =
-        typeof window === "undefined"
-          ? new URL("../../node_modules/pdfjs-dist/build/pdf.worker.mjs", import.meta.url).href
-          : "/pdf.worker.min.mjs";
+    pdfJsPromise = (typeof window === "undefined"
+      ? import("pdfjs-dist/legacy/build/pdf.mjs")
+      : import("pdfjs-dist")
+    ).then((pdfjs) => {
+      pdfjs.GlobalWorkerOptions.workerSrc = typeof window === "undefined"
+        ? new URL(
+            "../../node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+            import.meta.url,
+          ).href
+        : "/pdf.worker.min.mjs";
       return pdfjs;
     });
   }
