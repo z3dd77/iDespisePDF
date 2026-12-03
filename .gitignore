@@ -16,11 +16,14 @@
 
 # desktop packaging
 /release/
+/.pdf2docx-build/
+/resources/pdf2docx/
 
 # misc
 .DS_Store
 Thumbs.db
 *.pem
+__pycache__/
 
 # debug
 npm-debug.log*

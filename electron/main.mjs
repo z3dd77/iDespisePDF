@@ -1,6 +1,9 @@
-import { app, BrowserWindow, Menu, net, protocol, session, shell } from "electron";
+import { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } from "electron";
 import { existsSync, statSync } from "node:fs";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { basename, extname, join, normalize, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -17,6 +20,10 @@ const updates = require("./updates.bundle.cjs");
 const SCHEME = "app";
 const HOST = "idespise";
 const ROOT = join(app.getAppPath(), "out");
+const PDF2DOCX_SCRIPT = join(app.getAppPath(), "electron", "convert-to-docx.py");
+const BUNDLED_PDF2DOCX = app.isPackaged
+  ? join(process.resourcesPath, "pdf2docx", "pdf2docx.exe")
+  : join(app.getAppPath(), "resources", "pdf2docx", "pdf2docx.exe");
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -113,6 +120,65 @@ function configureDownloads() {
   });
 }
 
+function runPdf2Docx(python, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(python, args, {
+      windowsHide: true,
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+    let stderr = "";
+
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk) => {
+      stderr = (stderr + chunk).slice(-4000);
+    });
+    child.once("error", reject);
+    child.once("exit", (code) => {
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(new Error(stderr.trim() || `pdf2docx exited with code ${code}`));
+      }
+    });
+  });
+}
+
+async function convertPdfToWord(_event, input) {
+  if (!(input instanceof Uint8Array) || input.byteLength === 0) {
+    throw new Error("A non-empty PDF is required.");
+  }
+
+  const workDirectory = await mkdtemp(join(tmpdir(), "idespise-pdf2docx-"));
+  const sourcePath = join(workDirectory, "source.pdf");
+  const outputPath = join(workDirectory, "converted.docx");
+
+  try {
+    await writeFile(sourcePath, input);
+    const configuredPython = process.env.IDESPISE_PYTHON;
+    const candidates = existsSync(BUNDLED_PDF2DOCX)
+      ? [[BUNDLED_PDF2DOCX, []]]
+      : configuredPython
+        ? [[configuredPython, [PDF2DOCX_SCRIPT]]]
+        : process.platform === "win32"
+          ? [["py", ["-3", PDF2DOCX_SCRIPT]], ["python", [PDF2DOCX_SCRIPT]]]
+          : [["python3", [PDF2DOCX_SCRIPT]], ["python", [PDF2DOCX_SCRIPT]]];
+    let lastError = null;
+
+    for (const [command, prefix] of candidates) {
+      try {
+        await runPdf2Docx(command, [...prefix, sourcePath, outputPath]);
+        return new Uint8Array(await readFile(outputPath));
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    throw lastError ?? new Error("Python with pdf2docx is unavailable.");
+  } finally {
+    await rm(workDirectory, { recursive: true, force: true });
+  }
+}
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
@@ -176,6 +242,7 @@ if (!gotLock) {
 
     registerProtocol();
     configureDownloads();
+    ipcMain.handle("pdf:to-word", convertPdfToWord);
     updates.registerUpdates();
     createWindow();
 

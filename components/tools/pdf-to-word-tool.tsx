@@ -21,7 +21,6 @@ const tool = getTool("pdf-to-word");
 export function PdfToWordTool() {
   const [file, setFile] = useState<IntakeFile | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
-  const [ocrEnabled, setOcrEnabled] = useState(false);
 
   const preview = usePdfPreview(file?.bytes ?? null);
   const job = useToolJob<ProcessingResult>();
@@ -70,16 +69,9 @@ export function PdfToWordTool() {
         <>
           <div className="rounded-card border border-white/70 bg-surface p-6 shadow-raised-sm">
             <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-ink-muted">Options</h3>
-            <label className="mt-3 flex items-center gap-3 text-sm text-ink">
-              <input
-                type="checkbox"
-                className="size-4 rounded border-white/70 bg-surface accent-accent-strong shadow-raised-xs"
-                checked={ocrEnabled}
-                onChange={(e) => setOcrEnabled(e.target.checked)}
-                disabled={job.isWorking}
-              />
-              Enable OCR for scanned/image pages
-            </label>
+            <p className="mt-3 text-sm text-ink">
+              Desktop conversion preserves editable text, images, tables, and layout. OCR for scanned PDFs is not supported yet.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -88,9 +80,32 @@ export function PdfToWordTool() {
               disabled={job.isWorking}
               onClick={async () => {
                 if (!file) return;
-                await job.run((report) =>
-                  pdfToWord(file.bytes, { enableOcr: ocrEnabled, preserveImages: true }, file.name, report),
-                );
+                await job.run(async (report) => {
+                  const desktopConverter = window.idespiseDesktop?.pdf?.toWord;
+                  if (desktopConverter) {
+                    try {
+                      report({ completed: 0, total: 1 });
+                      const bytes = await desktopConverter(file.bytes);
+                      report({ completed: 1, total: 1 });
+                      return {
+                        files: [{
+                          fileName: `${file.name.replace(/\.pdf$/i, "")}.docx`,
+                          mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" as const,
+                          bytes,
+                          pageCount: preview.pageCount,
+                        }],
+                        notes: ["Converted locally with pdf2docx. Text, images, tables, and layout remain editable where the PDF structure allows."],
+                      };
+                    } catch {
+                      const fallback = await pdfToWord(file.bytes, {}, file.name, report);
+                      return {
+                        ...fallback,
+                        notes: [...fallback.notes, "The high-fidelity pdf2docx engine was unavailable, so basic text conversion was used."],
+                      };
+                    }
+                  }
+                  return pdfToWord(file.bytes, {}, file.name, report);
+                });
               }}
               className="inline-flex items-center gap-2 rounded-full bg-accent-strong px-5 py-2.5 text-sm font-semibold text-white shadow-raised-sm transition hover:shadow-raised disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -118,7 +133,6 @@ export function PdfToWordTool() {
             job.reset();
             setFile(null);
             setErrors([]);
-            setOcrEnabled(false);
           }}
         />
       ) : null}

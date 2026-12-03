@@ -35,6 +35,9 @@ export type DesktopUpdateState = {
 
 export type IDespiseDesktop = {
   platform: string;
+  pdf: {
+    toWord: (bytes: Uint8Array) => Promise<Uint8Array>;
+  };
   updates: {
     getState: () => Promise<DesktopUpdateState>;
     check: () => Promise<DesktopUpdateState>;

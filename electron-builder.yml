@@ -21,6 +21,10 @@ files:
   - "!node_modules/**/*"
   - "!**/*.map"
 
+extraResources:
+  - from: resources/pdf2docx/pdf2docx.exe
+    to: pdf2docx/pdf2docx.exe
+
 asar: false
 npmRebuild: false
 electronLanguages:

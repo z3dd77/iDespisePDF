@@ -16,6 +16,9 @@ function subscribeToUpdates(callback) {
 
 contextBridge.exposeInMainWorld("idespiseDesktop", {
   platform: process.platform,
+  pdf: {
+    toWord: (bytes) => ipcRenderer.invoke("pdf:to-word", bytes),
+  },
   updates: {
     getState: () => ipcRenderer.invoke("updates:get-state"),
     check: () => ipcRenderer.invoke("updates:check"),
