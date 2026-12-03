@@ -24,12 +24,12 @@ await mkdir(root, { recursive: true });
 await mkdir(output, { recursive: true });
 
 if (!existsSync(python)) {
-  const launcher = spawnSync("py", ["-3", "-m", "venv", virtualEnvironment], {
+  const launcher = spawnSync("python", ["-m", "venv", virtualEnvironment], {
     stdio: "inherit",
     windowsHide: true,
   });
   if (launcher.status !== 0) {
-    run("python", ["-m", "venv", virtualEnvironment]);
+    run("py", ["-3", "-m", "venv", virtualEnvironment]);
   }
 }
 
